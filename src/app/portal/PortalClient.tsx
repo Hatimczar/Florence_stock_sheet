@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { LogOut, Search, PackageSearch, RefreshCw, MessageCircle, Home, Menu } from 'lucide-react';
+import { LogOut, Search, PackageSearch, RefreshCw, MessageCircle, Home, Menu, Check } from 'lucide-react';
 import { PortalAuthForm } from '@/components/PortalAuthForm';
 import { BrandLogo } from '@/components/BrandLogo';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -447,6 +447,38 @@ export default function PortalClient() {
                   <div className="pc-empty">Loading…</div>
                 ) : pricedFiltered.length === 0 ? (
                   <div className="pc-empty">{brandPricedItems.length === 0 ? 'Nothing available yet — check back soon.' : 'No matches for this search.'}</div>
+                ) : isAppleTab ? (
+                  // Apple: a plain list — Part Number, Description, Qty, Price. No photos.
+                  <div className="apple-list" role="table" aria-label="Apple stock and pricing">
+                    <div className="apple-list-head" role="row">
+                      <span />
+                      <span role="columnheader">Part Number</span>
+                      <span role="columnheader">Description</span>
+                      <span role="columnheader" className="num">Qty</span>
+                      <span role="columnheader" className="num">Price</span>
+                    </div>
+                    {pricedFiltered.map((item) => (
+                      <div className="apple-list-row" role="row" key={item.partNumber}>
+                        <button
+                          type="button"
+                          className={`select-dot ${pricedSelected.has(item.partNumber) ? 'checked' : ''}`}
+                          onClick={() => togglePricedSelected(item.partNumber)}
+                          aria-label={pricedSelected.has(item.partNumber) ? 'Deselect' : 'Select'}
+                        >
+                          <Check />
+                        </button>
+                        <span className="al-pn" role="cell">{item.partNumber}</span>
+                        <span className="al-desc" role="cell">{item.description}</span>
+                        <span className="al-qty num" role="cell">
+                          {typeof item.stock === 'number' ? item.stock : '—'}
+                          <small>Qty</small>
+                        </span>
+                        <span className="al-price num" role="cell">
+                          <small>AED</small> {item.price.toFixed(2)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
                 ) : (
                   <div className="pc-grid">
                     {pricedFiltered.map((item) => (

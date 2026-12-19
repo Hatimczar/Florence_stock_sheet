@@ -2048,3 +2048,103 @@ textarea:focus {
     margin-right: 16px;
   }
 }
+
+/* ---- Apple customer list: Part Number · Description · Qty · Price (no images) ---- */
+.apple-list {
+  background: linear-gradient(135deg, var(--glass-tint), transparent 65%), var(--glass-fill);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.apple-list-head,
+.apple-list-row {
+  display: grid;
+  grid-template-columns: 36px minmax(120px, 0.9fr) minmax(0, 2.4fr) 70px 120px;
+  align-items: center;
+  column-gap: 12px;
+  padding: 10px 16px 10px 10px;
+}
+.apple-list-head {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--sep);
+}
+.apple-list-row {
+  border-bottom: 1px solid var(--sep);
+  font-size: 14px;
+}
+.apple-list-row:last-child {
+  border-bottom: none;
+}
+.apple-list .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.al-pn {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+}
+.al-desc {
+  min-width: 0;
+  line-height: 1.3;
+}
+.al-qty {
+  font-weight: 600;
+}
+.al-price {
+  font-weight: 700;
+}
+.al-qty small,
+.al-price small {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.al-qty small {
+  display: none;
+}
+
+/* Phones: each item becomes two lines — part number + price, then description + qty */
+@media (max-width: 700px) {
+  .apple-list-head {
+    display: none;
+  }
+  .apple-list-row {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "dot pn price"
+      "dot desc qty";
+    row-gap: 3px;
+    padding: 11px 14px 11px 8px;
+  }
+  .apple-list-row .select-dot {
+    grid-area: dot;
+    align-self: center;
+  }
+  .al-pn {
+    grid-area: pn;
+  }
+  .al-price {
+    grid-area: price;
+  }
+  .al-desc {
+    grid-area: desc;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .al-qty {
+    grid-area: qty;
+    font-size: 13px;
+  }
+  .al-qty small {
+    display: inline;
+    margin-left: 3px;
+  }
+}
