@@ -334,7 +334,7 @@ export default function PortalClient() {
   }
 
   return (
-    <div className="mx-auto flex w-full flex-1 flex-col px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto flex w-full flex-1 flex-col sm:px-6 sm:py-6 lg:px-8">
       <div className="mac-window portal-window">
         <div className={`mac-backdrop ${sidebarOpen ? 'show' : ''}`} onClick={() => setSidebarOpen(false)} />
 
