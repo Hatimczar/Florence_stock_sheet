@@ -195,7 +195,7 @@ export function MergedTable({
                     <td>{row.category}</td>
                     <td className="num mono stock-cell">
                       {editingPartNumber === row.partNumber ? (
-                        <span className="stock-edit">
+                        <span className="stock-edit editing">
                           <input
                             type="number"
                             min={0}
@@ -208,8 +208,8 @@ export function MergedTable({
                             }}
                             disabled={saving}
                             style={{
-                              width: 56,
-                              borderRadius: 6,
+                              width: 76,
+                              borderRadius: 8,
                               border: '1px solid var(--accent)',
                               background: 'var(--background)',
                               color: 'var(--foreground)',

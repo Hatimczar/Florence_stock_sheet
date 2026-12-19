@@ -674,21 +674,66 @@ body::before {
 .stock-edit {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  justify-content: flex-end;
+  gap: 8px;
 }
+/* Small round icon buttons beside the number — no negative margins, so nothing gets clipped */
 .stock-edit button {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  margin: 0;
+  flex-shrink: 0;
   border: none;
-  background: transparent;
-  color: var(--label-tertiary);
+  border-radius: 50%;
+  background: var(--fill-secondary);
+  color: var(--muted);
   cursor: pointer;
-  padding: 6px;
-  margin: -6px;
-  border-radius: 6px;
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.stock-edit button svg {
+  width: 14px;
+  height: 14px;
 }
 .stock-edit button:hover {
-  background: rgba(127, 127, 127, 0.14);
+  background: var(--accent-soft);
   color: var(--accent);
+}
+.stock-edit button[title="Save"] {
+  background: var(--accent);
+  color: #fff;
+}
+.stock-edit button[title="Cancel"]:hover {
+  background: var(--loss-bg);
+  color: var(--loss);
+}
+/* While editing: the input on top, Save / Cancel underneath — keeps the column narrow so the
+   buttons never get pushed off the edge of the table on a phone. */
+.stock-edit.editing {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  width: 76px;
+  row-gap: 6px;
+  padding: 4px 0;
+}
+.stock-edit.editing input {
+  font-size: 14px;
+}
+
+/* Larger invisible tap area on touch screens, without making the button itself bigger */
+@media (pointer: coarse) {
+  .stock-edit button {
+    min-width: 28px;
+    min-height: 28px;
+  }
+  .stock-edit button::after {
+    content: "";
+    position: absolute;
+    inset: -8px;
+  }
 }
 
 .dropzone {
@@ -1850,8 +1895,7 @@ body::before {
   color: #fff;
 }
 .search-field,
-.filter-select,
-.stock-edit {
+.filter-select {
   background-color: var(--field);
   border: 1px solid var(--field-border);
   border-radius: var(--r-md);
