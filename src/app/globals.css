@@ -6,39 +6,54 @@
   }
 }
 
-:root {
-  --background: #f2f2f7;
-  --surface: #ffffff;
-  --surface-muted: #f9fafb;
-  --border-color: #e5e7eb;
-  --foreground: #000000;
-  --muted: rgba(60, 60, 67, 0.6);
-  /* Apple systemBlue — matches the V3 design demo's default "Florence" brand accent */
-  --accent: #007aff;
-  --accent-strong: #0060df;
-  /* Apple systemGreen / systemRed / systemOrange */
-  --profit: #34c759;
-  --profit-bg: rgba(52, 199, 89, 0.15);
-  --loss: #ff3b30;
-  --loss-bg: rgba(255, 59, 48, 0.15);
-  --warn: #ff9500;
-  --warn-bg: rgba(255, 149, 0, 0.15);
+/* ───────────────────────────────────────────────────────────────
+   Theme tokens — Apple-style tinted glass (shared with the Florence
+   Price Calculator). Palette follows apple.com/ae: #f5f5f7 / #1d1d1f /
+   Apple blue (#0071e3 light, #2997ff dark), black dark mode.
+   Applied via <html data-theme="light|dark"> (set before paint by the
+   inline script in layout.tsx). With no data-theme the system decides.
+   Token NAMES are the portal's own; only the values changed.
+   ─────────────────────────────────────────────────────────────── */
 
-  /* Structural tokens — ported 1:1 from the V3 design demo's light palette */
-  --sep: rgba(60, 60, 67, 0.29);
-  --label-tertiary: rgba(60, 60, 67, 0.3);
+:root {
+  --background: #f5f5f7;
+  --surface: #ffffff;
+  --surface-muted: #f5f5f7;
+  --border-color: rgba(0, 0, 0, 0.1);
+  --foreground: #1d1d1f;
+  --muted: #6e6e73;
+  --accent: #0071e3;
+  --accent-strong: #0077ed;
+  --accent-soft: rgba(0, 113, 227, 0.12);
+  --accent-tint: rgba(0, 113, 227, 0.1);
+  --profit: #248a3d;
+  --profit-bg: rgba(36, 138, 61, 0.12);
+  --loss: #d70015;
+  --loss-bg: rgba(215, 0, 21, 0.1);
+  --warn: #c93400;
+  --warn-bg: rgba(255, 149, 0, 0.16);
+
+  --sep: rgba(60, 60, 67, 0.18);
+  --label-tertiary: rgba(60, 60, 67, 0.42);
   --fill: rgba(120, 120, 128, 0.2);
   --fill-secondary: rgba(120, 120, 128, 0.12);
-  --glass-fill: rgba(255, 255, 255, 0.72);
-  --glass-fill-strong: rgba(255, 255, 255, 0.86);
-  --glass-border: rgba(0, 0, 0, 0.08);
-  --glass-highlight: rgba(255, 255, 255, 0.85);
-  --glass-shadow: 0 1px 1px rgba(0, 0, 0, 0.03), 0 8px 24px rgba(20, 25, 40, 0.14);
-  --r-window: 14px;
-  --r-xl: 20px;
-  --r-lg: 16px;
-  --r-md: 12px;
-  --r-sm: 9px;
+  --glass-fill: rgba(255, 255, 255, 0.62);
+  --glass-fill-strong: rgba(250, 250, 252, 0.82);
+  --glass-tint: rgba(0, 113, 227, 0.07);
+  --glass-border: rgba(255, 255, 255, 0.7);
+  --glass-highlight: rgba(255, 255, 255, 0.9);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05);
+  --field: rgba(118, 118, 128, 0.12);
+  --field-border: rgba(0, 0, 0, 0.04);
+  --seg-active: #ffffff;
+  --blob-a: rgba(0, 113, 227, 0.2);
+  --blob-b: rgba(175, 82, 222, 0.16);
+  --blob-c: rgba(255, 159, 10, 0.14);
+  --r-window: 24px;
+  --r-xl: 28px;
+  --r-lg: 22px;
+  --r-md: 14px;
+  --r-sm: 10px;
   --r-pill: 999px;
 }
 
@@ -54,96 +69,123 @@
     display: inline-block;
   }
 
-  :root {
+  :root:not([data-theme="light"]) {
     --background: #000000;
     --surface: #1c1c1e;
-    --surface-muted: #232326;
-    --border-color: #2c2c2e;
-    --foreground: #ffffff;
-    --muted: rgba(235, 235, 245, 0.6);
-    --accent: #0a84ff;
+    --surface-muted: #2c2c2e;
+    --border-color: rgba(255, 255, 255, 0.14);
+    --foreground: #f5f5f7;
+    --muted: #98989d;
+    --accent: #2997ff;
     --accent-strong: #409cff;
+    --accent-soft: rgba(41, 151, 255, 0.18);
+    --accent-tint: rgba(41, 151, 255, 0.16);
     --profit: #30d158;
-    --profit-bg: rgba(48, 209, 88, 0.18);
+    --profit-bg: rgba(48, 209, 88, 0.16);
     --loss: #ff453a;
-    --loss-bg: rgba(255, 69, 58, 0.18);
+    --loss-bg: rgba(255, 69, 58, 0.16);
     --warn: #ff9f0a;
     --warn-bg: rgba(255, 159, 10, 0.18);
-    --sep: rgba(84, 84, 88, 0.6);
-    --label-tertiary: rgba(235, 235, 245, 0.3);
+    --sep: rgba(255, 255, 255, 0.14);
+    --label-tertiary: rgba(235, 235, 245, 0.34);
     --fill: rgba(120, 120, 128, 0.36);
     --fill-secondary: rgba(120, 120, 128, 0.24);
-    --glass-fill: rgba(44, 44, 50, 0.55);
-    --glass-fill-strong: rgba(54, 54, 62, 0.75);
-    --glass-border: rgba(255, 255, 255, 0.14);
-    --glass-highlight: rgba(255, 255, 255, 0.12);
-    --glass-shadow: 0 1px 1px rgba(0, 0, 0, 0.5), 0 10px 28px rgba(0, 0, 0, 0.5);
+    --glass-fill: rgba(44, 44, 46, 0.55);
+    --glass-fill-strong: rgba(28, 28, 30, 0.8);
+    --glass-tint: rgba(41, 151, 255, 0.08);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --glass-highlight: rgba(255, 255, 255, 0.14);
+    --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.4);
+    --field: rgba(118, 118, 128, 0.24);
+    --field-border: rgba(255, 255, 255, 0.06);
+    --seg-active: #636366;
+    --blob-a: rgba(41, 151, 255, 0.3);
+    --blob-b: rgba(191, 90, 242, 0.24);
+    --blob-c: rgba(255, 159, 10, 0.12);
   }
 }
 
-:root[data-theme='dark'] .brand-logo-light {
+:root[data-theme="dark"] .brand-logo-light {
   display: none;
 }
-:root[data-theme='dark'] .brand-logo-dark {
+:root[data-theme="dark"] .brand-logo-dark {
   display: inline-block;
 }
-:root[data-theme='light'] .brand-logo-light {
+:root[data-theme="light"] .brand-logo-light {
   display: inline-block;
 }
-:root[data-theme='light'] .brand-logo-dark {
+:root[data-theme="light"] .brand-logo-dark {
   display: none;
 }
 
-:root[data-theme='dark'] {
+:root[data-theme="dark"] {
   --background: #000000;
   --surface: #1c1c1e;
-  --surface-muted: #232326;
-  --border-color: #2c2c2e;
-  --foreground: #ffffff;
-  --muted: rgba(235, 235, 245, 0.6);
-  --accent: #0a84ff;
+  --surface-muted: #2c2c2e;
+  --border-color: rgba(255, 255, 255, 0.14);
+  --foreground: #f5f5f7;
+  --muted: #98989d;
+  --accent: #2997ff;
   --accent-strong: #409cff;
+  --accent-soft: rgba(41, 151, 255, 0.18);
+  --accent-tint: rgba(41, 151, 255, 0.16);
   --profit: #30d158;
-  --profit-bg: rgba(48, 209, 88, 0.18);
+  --profit-bg: rgba(48, 209, 88, 0.16);
   --loss: #ff453a;
-  --loss-bg: rgba(255, 69, 58, 0.18);
+  --loss-bg: rgba(255, 69, 58, 0.16);
   --warn: #ff9f0a;
   --warn-bg: rgba(255, 159, 10, 0.18);
-  --sep: rgba(84, 84, 88, 0.6);
-  --label-tertiary: rgba(235, 235, 245, 0.3);
+  --sep: rgba(255, 255, 255, 0.14);
+  --label-tertiary: rgba(235, 235, 245, 0.34);
   --fill: rgba(120, 120, 128, 0.36);
   --fill-secondary: rgba(120, 120, 128, 0.24);
-  --glass-fill: rgba(44, 44, 50, 0.55);
-  --glass-fill-strong: rgba(54, 54, 62, 0.75);
-  --glass-border: rgba(255, 255, 255, 0.14);
-  --glass-highlight: rgba(255, 255, 255, 0.12);
-  --glass-shadow: 0 1px 1px rgba(0, 0, 0, 0.5), 0 10px 28px rgba(0, 0, 0, 0.5);
+  --glass-fill: rgba(44, 44, 46, 0.55);
+  --glass-fill-strong: rgba(28, 28, 30, 0.8);
+  --glass-tint: rgba(41, 151, 255, 0.08);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-highlight: rgba(255, 255, 255, 0.14);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 1px 3px rgba(0, 0, 0, 0.4);
+  --field: rgba(118, 118, 128, 0.24);
+  --field-border: rgba(255, 255, 255, 0.06);
+  --seg-active: #636366;
+  --blob-a: rgba(41, 151, 255, 0.3);
+  --blob-b: rgba(191, 90, 242, 0.24);
+  --blob-c: rgba(255, 159, 10, 0.12);
 }
 
-:root[data-theme='light'] {
-  --background: #f2f2f7;
+:root[data-theme="light"] {
+  --background: #f5f5f7;
   --surface: #ffffff;
-  --surface-muted: #f9fafb;
-  --border-color: #e5e7eb;
-  --foreground: #000000;
-  --muted: rgba(60, 60, 67, 0.6);
-  --accent: #007aff;
-  --accent-strong: #0060df;
-  --profit: #34c759;
-  --profit-bg: rgba(52, 199, 89, 0.15);
-  --loss: #ff3b30;
-  --loss-bg: rgba(255, 59, 48, 0.15);
-  --warn: #ff9500;
-  --warn-bg: rgba(255, 149, 0, 0.15);
-  --sep: rgba(60, 60, 67, 0.29);
-  --label-tertiary: rgba(60, 60, 67, 0.3);
+  --surface-muted: #f5f5f7;
+  --border-color: rgba(0, 0, 0, 0.1);
+  --foreground: #1d1d1f;
+  --muted: #6e6e73;
+  --accent: #0071e3;
+  --accent-strong: #0077ed;
+  --accent-soft: rgba(0, 113, 227, 0.12);
+  --accent-tint: rgba(0, 113, 227, 0.1);
+  --profit: #248a3d;
+  --profit-bg: rgba(36, 138, 61, 0.12);
+  --loss: #d70015;
+  --loss-bg: rgba(215, 0, 21, 0.1);
+  --warn: #c93400;
+  --warn-bg: rgba(255, 149, 0, 0.16);
+  --sep: rgba(60, 60, 67, 0.18);
+  --label-tertiary: rgba(60, 60, 67, 0.42);
   --fill: rgba(120, 120, 128, 0.2);
   --fill-secondary: rgba(120, 120, 128, 0.12);
-  --glass-fill: rgba(255, 255, 255, 0.72);
-  --glass-fill-strong: rgba(255, 255, 255, 0.86);
-  --glass-border: rgba(0, 0, 0, 0.08);
-  --glass-highlight: rgba(255, 255, 255, 0.85);
-  --glass-shadow: 0 1px 1px rgba(0, 0, 0, 0.03), 0 8px 24px rgba(20, 25, 40, 0.14);
+  --glass-fill: rgba(255, 255, 255, 0.62);
+  --glass-fill-strong: rgba(250, 250, 252, 0.82);
+  --glass-tint: rgba(0, 113, 227, 0.07);
+  --glass-border: rgba(255, 255, 255, 0.7);
+  --glass-highlight: rgba(255, 255, 255, 0.9);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.08), 0 1px 3px rgba(0, 0, 0, 0.05);
+  --field: rgba(118, 118, 128, 0.12);
+  --field-border: rgba(0, 0, 0, 0.04);
+  --seg-active: #ffffff;
+  --blob-a: rgba(0, 113, 227, 0.2);
+  --blob-b: rgba(175, 82, 222, 0.16);
+  --blob-c: rgba(255, 159, 10, 0.14);
 }
 
 @theme inline {
@@ -172,17 +214,39 @@
   --font-sans: var(--font-inter);
 }
 
+html {
+  background: var(--background);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 html,
 body {
   overflow-x: hidden;
 }
 
 body {
-  background: var(--background);
+  position: relative;
+  background: transparent;
   color: var(--foreground);
-  /* SF Pro on Apple devices (system font, no license/download needed), Inter everywhere else — same technique as the V3 design demo */
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-sans), Arial, Helvetica, sans-serif;
+  /* SF Pro on Apple devices (system font), Inter everywhere else */
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", var(--font-sans), "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
+}
+
+/* Soft colour behind the glass so the blur and tint have something to pick up */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 45% at 12% 0%, var(--blob-a), transparent 70%),
+    radial-gradient(50% 40% at 92% 8%, var(--blob-b), transparent 70%),
+    radial-gradient(55% 45% at 70% 100%, var(--blob-c), transparent 70%),
+    var(--background);
 }
 
 ::selection {
@@ -1696,3 +1760,265 @@ body {
   box-shadow: 0 8px 20px rgba(37, 211, 102, 0.28);
 }
 
+
+/* =====================================================================
+   Calculator look — tinted glass, rounded corners, motion.
+   Mirrors the Florence Price Calculator. Sits last so it wins over the
+   solid iOS-style rules above; token values live at the top of the file.
+   ===================================================================== */
+
+/* ---- Glass surfaces ---- */
+.mac-window {
+  background: transparent;
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+}
+.mac-sidebar,
+.mac-toolbar,
+.pc-nav {
+  background: linear-gradient(135deg, var(--glass-tint), transparent 65%), var(--glass-fill);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  border-color: var(--glass-border);
+}
+
+.card,
+.stat,
+.table-card,
+.ios-group,
+.customer-card,
+.pc-card,
+.pc-stat-cell,
+.toast {
+  background: linear-gradient(135deg, var(--glass-tint), transparent 65%), var(--glass-fill);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+}
+.card,
+.table-card,
+.ios-group,
+.customer-card {
+  border-radius: var(--r-lg);
+}
+.pc-stat-strip {
+  background: transparent;
+  border: none;
+  gap: 12px;
+  overflow: visible;
+}
+.pc-stat-cell {
+  border-radius: var(--r-lg);
+}
+.pc-card {
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.pc-card-img {
+  background: var(--field);
+}
+
+/* ---- Buttons, chips, inputs ---- */
+.toolbar-btn,
+.menu-toggle,
+.pc-cat-chip,
+.pc-cta-secondary,
+.pc-cta-ghost,
+.pc-nav-mid {
+  background: var(--glass-fill);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06), inset 0 1px 0 var(--glass-highlight);
+  color: var(--foreground);
+}
+.toolbar-btn:hover,
+.menu-toggle:hover,
+.pc-cat-chip:hover {
+  background: var(--glass-fill-strong);
+}
+.toolbar-btn.primary,
+.pc-cta-primary {
+  background: var(--accent);
+  border-color: transparent;
+  color: #fff;
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 32%, transparent);
+}
+.pc-pill-btn {
+  background: var(--accent);
+  color: #fff;
+}
+.search-field,
+.filter-select,
+.field-row input,
+.field-row select,
+.stock-edit {
+  background-color: var(--field);
+  border: 1px solid var(--field-border);
+  border-radius: var(--r-md);
+}
+.pc-nav-mid {
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+.ios-seg {
+  background: var(--field);
+  border-radius: var(--r-md);
+}
+.pc-hero-eyebrow {
+  background: var(--accent-tint);
+}
+.utility-bar {
+  background: var(--glass-fill-strong);
+  color: var(--foreground);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+  border-bottom: 1px solid var(--glass-border);
+}
+
+/* ---- Tables sit on the glass card ---- */
+.apple-table thead th {
+  background: color-mix(in srgb, var(--glass-fill-strong) 80%, transparent);
+}
+
+/* ---- Motion ---- */
+/* Every button presses in; the property list keeps each button's own colour transitions */
+button:not(:disabled),
+a.pc-cta-primary,
+a.pc-cta-secondary,
+a.pc-cta-ghost,
+a.pc-pill-btn {
+  transition-property: color, background-color, border-color, box-shadow, opacity, transform, translate, scale;
+  transition-duration: var(--tw-duration, 0.15s);
+  transition-timing-function: var(--tw-ease, cubic-bezier(0.32, 0.72, 0, 1));
+}
+button:not(:disabled):active,
+a.pc-cta-primary:active,
+a.pc-cta-secondary:active,
+a.pc-cta-ghost:active,
+a.pc-pill-btn:active {
+  transform: scale(0.97);
+}
+
+/* Cards, tiles and product cards rise in as the page loads */
+.card,
+.stat,
+.table-card,
+.customer-card,
+.pc-card,
+.pc-stat-cell {
+  animation: rise-in 0.5s cubic-bezier(0.32, 0.72, 0, 1) backwards;
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.pc-stat-cell:nth-child(2) { animation-delay: 45ms; }
+.pc-stat-cell:nth-child(3) { animation-delay: 90ms; }
+.pc-stat-cell:nth-child(4) { animation-delay: 135ms; }
+.pc-card {
+  transition: transform 0.25s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.25s ease;
+}
+@media (hover: hover) {
+  .pc-card:hover {
+    transform: translateY(-3px);
+  }
+}
+
+/* Inputs get a soft halo that eases in on focus */
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+  outline: 4px solid color-mix(in srgb, var(--accent) 20%, transparent);
+  animation: focus-halo 0.3s cubic-bezier(0.32, 0.72, 0, 1);
+}
+@keyframes focus-halo {
+  from {
+    outline-width: 0;
+    outline-color: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .stat,
+  .table-card,
+  .customer-card,
+  .pc-card,
+  .pc-stat-cell,
+  input:focus,
+  select:focus,
+  textarea:focus {
+    animation: none;
+  }
+  button:not(:disabled):active,
+  a.pc-cta-primary:active,
+  a.pc-cta-secondary:active,
+  a.pc-cta-ghost:active,
+  a.pc-pill-btn:active,
+  .pc-card:hover {
+    transform: none;
+  }
+}
+
+/* Blur is expensive on phones with many cards on screen */
+@media (max-width: 639px) {
+  .card,
+  .stat,
+  .table-card,
+  .ios-group,
+  .customer-card,
+  .pc-card,
+  .pc-stat-cell {
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    backdrop-filter: blur(16px) saturate(160%);
+  }
+}
+
+/* ---- Theme switch: circular "dark mode wipe" with a soft glow on the edge ---- */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 2;
+}
+
+@property --wipe-r {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+.wipe-glow {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  view-transition-name: wipe-glow;
+  background: radial-gradient(
+    circle at var(--wipe-x, 50%) var(--wipe-y, 0),
+    transparent calc(var(--wipe-r) - 110px),
+    var(--wipe-c, rgba(10, 132, 255, 0.5)) calc(var(--wipe-r) - 6px),
+    transparent calc(var(--wipe-r) + 70px)
+  );
+}
+::view-transition-group(wipe-glow) {
+  animation: none;
+}
+::view-transition-old(wipe-glow) {
+  display: none;
+}
+::view-transition-new(wipe-glow) {
+  animation: none;
+  mix-blend-mode: normal;
+}
