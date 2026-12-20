@@ -5,6 +5,8 @@ import HomeClient from './HomeClient';
 // reference deleted JS chunk files and hang forever on the client.
 export const dynamic = 'force-dynamic';
 
+export const metadata = { title: 'Stock Sheet · Florence Admin' };
+
 export default function Page() {
   return <HomeClient />;
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { LogOut, Search, PackageSearch, RefreshCw, MessageCircle, Home, Menu, Check } from 'lucide-react';
+import { LogOut, Search, PackageSearch, RefreshCw, MessageCircle, Home, Menu, Check, ArrowUp, ListChecks } from 'lucide-react';
 import { PortalAuthForm } from '@/components/PortalAuthForm';
 import { BrandLogo } from '@/components/BrandLogo';
 import { ThemeToggle } from '@/components/ThemeToggle';
@@ -31,6 +31,20 @@ interface PricedItem {
   availability?: string;
   price: number;
   image: string | null;
+}
+
+type SortKey = 'default' | 'part' | 'priceAsc' | 'priceDesc' | 'qtyDesc';
+const PREFS_KEY = 'florence-portal-prefs';
+const LOW_STOCK_MAX = 5;
+
+function timeAgo(from: number | null, now: number) {
+  if (!from) return '';
+  const sec = Math.max(0, Math.round((now - from) / 1000));
+  if (sec < 30) return 'just now';
+  if (sec < 90) return '1 min ago';
+  const min = Math.round(sec / 60);
+  if (min < 60) return `${min} min ago`;
+  return `${Math.round(min / 60)} h ago`;
 }
 
 interface StockToast {
@@ -69,6 +83,15 @@ export default function PortalClient() {
   const [pricedSearch, setPricedSearch] = useState('');
   const [pricedCategory, setPricedCategory] = useState('all');
   const [pricedSelected, setPricedSelected] = useState<Set<string>>(new Set());
+
+  // Sidebar brand search, list sort, "updated x ago", back-to-top
+  const [navQuery, setNavQuery] = useState('');
+  const [sortKey, setSortKey] = useState<SortKey>('default');
+  const [lastUpdated, setLastUpdated] = useState<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
+  const [showTop, setShowTop] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const touchRef = useRef<{ x: number; y: number } | null>(null);
 
   // "Sold"/availability-change toasts — diffed against the previous poll's snapshot.
   const [toasts, setToasts] = useState<StockToast[]>([]);
@@ -111,6 +134,7 @@ export default function PortalClient() {
       }
       prevAvailRef.current = new Map(items.map((i) => [i.wic, i.availability]));
       setCatalogItems(items);
+      setLastUpdated(Date.now());
     } finally {
       if (!silent) setLoadingCatalog(false);
     }
@@ -143,6 +167,7 @@ export default function PortalClient() {
         }
       }
       setPricedItems(items);
+      setLastUpdated(Date.now());
     } finally {
       if (!silent) setLoadingPriced(false);
     }
@@ -207,6 +232,44 @@ export default function PortalClient() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [customer]);
 
+  // Restore the last brand + sort this customer used (only if that brand is still enabled for them).
+  useEffect(() => {
+    if (!customer) return;
+    try {
+      const raw = localStorage.getItem(PREFS_KEY);
+      if (!raw) return;
+      const prefs = JSON.parse(raw) as { view?: string; sort?: SortKey };
+      if (prefs.view && customer.enabledBrands.includes(prefs.view)) setActiveView(prefs.view);
+      if (prefs.sort) setSortKey(prefs.sort);
+    } catch {
+      /* ignore corrupt prefs */
+    }
+  }, [customer]);
+
+  useEffect(() => {
+    if (!customer) return;
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify({ view: activeView === HOME_VIEW ? undefined : activeView, sort: sortKey }));
+    } catch {
+      /* storage unavailable */
+    }
+  }, [customer, activeView, sortKey]);
+
+  // Tab title follows the page the customer is on.
+  useEffect(() => {
+    document.title = !customer
+      ? 'Client Portal · Florence Trading'
+      : activeView === HOME_VIEW
+        ? 'Home · Florence Trading'
+        : `${activeView} · Florence Trading`;
+  }, [customer, activeView]);
+
+  // Keeps "Updated … ago" fresh.
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 20_000);
+    return () => clearInterval(t);
+  }, []);
+
   const handleLogout = async () => {
     await fetch('/api/customer/logout', { method: 'POST' });
     setCustomer(null);
@@ -216,6 +279,8 @@ export default function PortalClient() {
     setPricedSelected(new Set());
     setSearch('');
     setPricedSearch('');
+    setNavQuery('');
+    setActiveView(HOME_VIEW);
     setToasts([]);
     prevStockRef.current = new Map();
     prevAvailRef.current = new Map();
@@ -281,6 +346,11 @@ export default function PortalClient() {
     return Array.from(groups.entries());
   }, [catalogFiltered]);
 
+  const filteredBrands = useMemo(() => {
+    const q = navQuery.trim().toLowerCase();
+    return (customer?.enabledBrands ?? []).filter((b) => !q || b.toLowerCase().includes(q));
+  }, [customer, navQuery]);
+
   const handleSendCatalogWhatsApp = () => {
     const selectedItems = brandItems.filter((i) => catalogSelected.has(i.wic));
     if (selectedItems.length === 0) return;
@@ -307,6 +377,63 @@ export default function PortalClient() {
         (!q || i.partNumber.toLowerCase().includes(q) || i.description.toLowerCase().includes(q) || i.category.toLowerCase().includes(q))
     );
   }, [brandPricedItems, pricedCategory, pricedSearch]);
+
+  const pricedSorted = useMemo(() => {
+    const list = [...pricedFiltered];
+    if (sortKey === 'part') list.sort((a, b) => a.partNumber.localeCompare(b.partNumber));
+    else if (sortKey === 'priceAsc') list.sort((a, b) => a.price - b.price);
+    else if (sortKey === 'priceDesc') list.sort((a, b) => b.price - a.price);
+    else if (sortKey === 'qtyDesc') list.sort((a, b) => (b.stock ?? -1) - (a.stock ?? -1));
+    return list;
+  }, [pricedFiltered, sortKey]);
+
+  const allPricedSelected = pricedSorted.length > 0 && pricedSorted.every((i) => pricedSelected.has(i.partNumber));
+  const toggleAllPriced = () =>
+    setPricedSelected(allPricedSelected ? new Set() : new Set(pricedSorted.map((i) => i.partNumber)));
+  const allCatalogSelected = catalogFiltered.length > 0 && catalogFiltered.every((i) => catalogSelected.has(i.wic));
+  const toggleAllCatalog = () =>
+    setCatalogSelected(allCatalogSelected ? new Set() : new Set(catalogFiltered.map((i) => i.wic)));
+
+  const copyPartNumber = async (pn: string) => {
+    try {
+      await navigator.clipboard.writeText(pn);
+      pushToast(`Copied ${pn}`);
+      return;
+    } catch {
+      /* fall through to the legacy path (older browsers, or no clipboard permission) */
+    }
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = pn;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      pushToast(ok ? `Copied ${pn}` : 'Could not copy — select the text instead');
+    } catch {
+      pushToast('Could not copy — select the text instead');
+    }
+  };
+
+  // Swipe in from the left edge to open the menu, swipe left on it to close (phones only).
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t = e.touches[0];
+    touchRef.current = { x: t.clientX, y: t.clientY };
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const start = touchRef.current;
+    touchRef.current = null;
+    if (!start || window.innerWidth > 820) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dy) > 60 || Math.abs(dx) < 70) return;
+    if (dx > 0 && start.x < 28 && !sidebarOpen) setSidebarOpen(true);
+    else if (dx < 0 && sidebarOpen) setSidebarOpen(false);
+  };
 
   const handleSendPricedWhatsApp = () => {
     const selectedItems = brandPricedItems.filter((i) => pricedSelected.has(i.partNumber));
@@ -335,7 +462,7 @@ export default function PortalClient() {
 
   return (
     <div className="mx-auto flex w-full flex-1 flex-col sm:px-6 sm:py-6 lg:px-8">
-      <div className="mac-window portal-window">
+      <div className="mac-window portal-window" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
         <div className={`mac-backdrop ${sidebarOpen ? 'show' : ''}`} onClick={() => setSidebarOpen(false)} />
 
         <div className={`mac-sidebar ${sidebarOpen ? 'sb-open' : 'sb-closed'}`}>
@@ -356,7 +483,24 @@ export default function PortalClient() {
           </button>
 
           <div className="mac-nav-section">Brands</div>
-          {customer.enabledBrands.map((brand) => (
+          {customer.enabledBrands.length > 8 && (
+            <div className="nav-search">
+              <Search />
+              <input
+                value={navQuery}
+                onChange={(e) => setNavQuery(e.target.value)}
+                placeholder="Find a brand…"
+                aria-label="Find a brand"
+              />
+              {navQuery && (
+                <button type="button" className="nav-search-clear" onClick={() => setNavQuery('')} aria-label="Clear brand search">
+                  ×
+                </button>
+              )}
+            </div>
+          )}
+          {filteredBrands.length === 0 && <div className="nav-empty">No brand matches “{navQuery}”</div>}
+          {filteredBrands.map((brand) => (
             <button
               key={brand}
               onClick={() => switchView(brand)}
@@ -396,7 +540,12 @@ export default function PortalClient() {
             </div>
           </div>
 
-          <div className="mac-scroll" style={activeView === HOME_VIEW ? { padding: 0 } : undefined}>
+          <div
+            ref={scrollRef}
+            className="mac-scroll"
+            style={activeView === HOME_VIEW ? { padding: 0 } : undefined}
+            onScroll={(e) => setShowTop(e.currentTarget.scrollTop > 700)}
+          >
             {activeView === HOME_VIEW ? (
               <CatalogHome priced />
             ) : customer.enabledBrands.length === 0 ? (
@@ -407,7 +556,10 @@ export default function PortalClient() {
             ) : showBrandPriced ? (
               <>
                 <div className="section-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span>{isAppleTab ? 'Stock & Pricing' : 'Availability & Pricing'}</span>
+                  <span>
+                    {isAppleTab ? 'Stock & Pricing' : 'Availability & Pricing'}
+                    {lastUpdated && <span className="updated-ago"> · Updated {timeAgo(lastUpdated, now)}</span>}
+                  </span>
                   <button className="toolbar-btn" onClick={() => loadPriced()} disabled={loadingPriced}>
                     <RefreshCw /> Refresh
                   </button>
@@ -427,6 +579,13 @@ export default function PortalClient() {
                       </option>
                     ))}
                   </select>
+                  <select className="filter-select" value={sortKey} onChange={(e) => setSortKey(e.target.value as SortKey)} aria-label="Sort">
+                    <option value="default">Sort: Default</option>
+                    <option value="part">Part number A–Z</option>
+                    <option value="priceAsc">Price: low to high</option>
+                    <option value="priceDesc">Price: high to low</option>
+                    <option value="qtyDesc">Quantity: high to low</option>
+                  </select>
                 </div>
 
                 <div className="stats" style={{ gridTemplateColumns: '1fr 1fr' }}>
@@ -434,7 +593,12 @@ export default function PortalClient() {
                     <div className="k">Items Available</div>
                     <div className="v">{loadingPriced ? '…' : pricedFiltered.length}</div>
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' }}>
+                    {pricedSorted.length > 0 && (
+                      <button className="toolbar-btn" onClick={toggleAllPriced}>
+                        <ListChecks /> {allPricedSelected ? 'Clear' : `Select all ${pricedSorted.length}`}
+                      </button>
+                    )}
                     {pricedSelected.size > 0 && (
                       <button className="whatsapp-chip" onClick={handleSendPricedWhatsApp}>
                         <MessageCircle /> Send {pricedSelected.size}
@@ -444,7 +608,18 @@ export default function PortalClient() {
                 </div>
 
                 {loadingPriced ? (
-                  <div className="pc-empty">Loading…</div>
+                  <div className="apple-list skeleton-list" aria-busy="true" aria-label="Loading">
+                    {[0, 1, 2, 3, 4, 5].map((i) => (
+                      <div key={i} className="skeleton-list-row">
+                        <div className="skeleton skeleton-dot" />
+                        <div style={{ flex: 1 }}>
+                          <div className="skeleton skeleton-line" style={{ width: '32%' }} />
+                          <div className="skeleton skeleton-line" style={{ width: '70%' }} />
+                        </div>
+                        <div className="skeleton skeleton-line" style={{ width: 70 }} />
+                      </div>
+                    ))}
+                  </div>
                 ) : pricedFiltered.length === 0 ? (
                   <div className="pc-empty">{brandPricedItems.length === 0 ? 'Nothing available yet — check back soon.' : 'No matches for this search.'}</div>
                 ) : isAppleTab ? (
@@ -457,7 +632,7 @@ export default function PortalClient() {
                       <span role="columnheader" className="num">Qty</span>
                       <span role="columnheader" className="num">Price</span>
                     </div>
-                    {pricedFiltered.map((item) => (
+                    {pricedSorted.map((item) => (
                       <div className="apple-list-row" role="row" key={item.partNumber}>
                         <button
                           type="button"
@@ -467,9 +642,14 @@ export default function PortalClient() {
                         >
                           <Check />
                         </button>
-                        <span className="al-pn" role="cell">{item.partNumber}</span>
+                        <span className="al-pn" role="cell">
+                          <button type="button" className="copy-pn" onClick={() => copyPartNumber(item.partNumber)} title="Tap to copy part number" aria-label={`Copy part number ${item.partNumber}`}>
+                            {item.partNumber}
+                          </button>
+                        </span>
                         <span className="al-desc" role="cell">{item.description}</span>
                         <span className="al-qty num" role="cell">
+                          {typeof item.stock === 'number' && item.stock > 0 && item.stock <= LOW_STOCK_MAX && <span className="low-pill">Low</span>}
                           {typeof item.stock === 'number' ? item.stock : '—'}
                           <small>Qty</small>
                         </span>
@@ -481,7 +661,7 @@ export default function PortalClient() {
                   </div>
                 ) : (
                   <div className="pc-grid">
-                    {pricedFiltered.map((item) => (
+                    {pricedSorted.map((item) => (
                       <ProductCard
                         key={item.partNumber}
                         vendor={item.vendor}
@@ -507,7 +687,10 @@ export default function PortalClient() {
             ) : (
               <>
                 <div className="section-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                  <span>Stock &amp; Availability · no pricing shown here</span>
+                  <span>
+                    Stock &amp; Availability · no pricing shown here
+                    {lastUpdated && <span className="updated-ago"> · Updated {timeAgo(lastUpdated, now)}</span>}
+                  </span>
                   <button className="toolbar-btn" onClick={() => loadCatalog()} disabled={loadingCatalog}>
                     <RefreshCw /> Refresh
                   </button>
@@ -540,7 +723,12 @@ export default function PortalClient() {
                     <div className="k">Items Available</div>
                     <div className="v">{loadingCatalog ? '…' : catalogFiltered.length}</div>
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8, flexWrap: 'wrap' }}>
+                    {catalogFiltered.length > 0 && (
+                      <button className="toolbar-btn" onClick={toggleAllCatalog}>
+                        <ListChecks /> {allCatalogSelected ? 'Clear' : `Select all ${catalogFiltered.length}`}
+                      </button>
+                    )}
                     {catalogSelected.size > 0 && (
                       <button className="whatsapp-chip" onClick={handleSendCatalogWhatsApp}>
                         <MessageCircle /> Send {catalogSelected.size}
@@ -549,7 +737,17 @@ export default function PortalClient() {
                   </div>
                 </div>
 
-                {catalogGroups.length === 0 ? (
+                {loadingCatalog && catalogItems.length === 0 ? (
+                  <div className="skeleton-rail" aria-busy="true" aria-label="Loading">
+                    {[0, 1, 2, 3].map((i) => (
+                      <div key={i} className="skeleton-card">
+                        <div className="skeleton skeleton-img" />
+                        <div className="skeleton skeleton-line" style={{ width: '40%' }} />
+                        <div className="skeleton skeleton-line" />
+                      </div>
+                    ))}
+                  </div>
+                ) : catalogGroups.length === 0 ? (
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, padding: '32px 0', textAlign: 'center', color: 'var(--muted)' }}>
                     <PackageSearch size={24} />
                     No matches for these filters.
@@ -581,6 +779,16 @@ export default function PortalClient() {
               </>
             )}
           </div>
+          {showTop && (
+            <button
+              type="button"
+              className="to-top"
+              aria-label="Back to top"
+              onClick={() => scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
+            >
+              <ArrowUp />
+            </button>
+          )}
         </div>
       </div>
 

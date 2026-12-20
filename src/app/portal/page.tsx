@@ -4,6 +4,8 @@ import PortalClient from './PortalClient';
 // at the edge, or a stale copy can hang after a deploy replaces its JS chunks.
 export const dynamic = 'force-dynamic';
 
+export const metadata = { title: 'Client Portal · Florence Trading' };
+
 export default function Page() {
   return <PortalClient />;
 }

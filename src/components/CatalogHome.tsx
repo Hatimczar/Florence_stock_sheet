@@ -193,7 +193,7 @@ export function CatalogHome({ priced }: { priced: boolean }) {
               <input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder={`Search ${items.length || '5,300+'} SKUs — try "RTX 5070" or a part number`}
+                placeholder={items.length ? `Search ${items.length.toLocaleString()} SKUs — try "RTX 5070" or a part number` : 'Search SKUs — try "RTX 5070" or a part number'}
               />
             </div>
             <div className="pc-nav-right">
@@ -221,8 +221,10 @@ export function CatalogHome({ priced }: { priced: boolean }) {
         </h1>
         <p className="pc-hero-sub">
           {priced
-            ? `Real-time trade pricing across ${items.length ? items.length.toLocaleString() : '5,300+'} SKUs and ${vendorCount || '50+'} vendors.`
-            : `Apple, Samsung, Logitech, Ubiquiti and ${items.length ? items.length.toLocaleString() : '5,300+'} SKUs, updated in real time. Sign in for trade pricing — everyone else can still see what's in stock right now.`}
+            ? items.length
+              ? `Real-time trade pricing across ${items.length.toLocaleString()} SKUs and ${vendorCount} vendors.`
+              : 'Real-time trade pricing across the full catalog.'
+            : `Apple, Samsung, Logitech, Ubiquiti and ${items.length ? `${items.length.toLocaleString()} SKUs` : 'thousands of SKUs'}, updated in real time. Sign in for trade pricing — everyone else can still see what's in stock right now.`}
         </p>
         {!priced && (
           <div className="pc-hero-ctas">
@@ -242,7 +244,7 @@ export function CatalogHome({ priced }: { priced: boolean }) {
         </div>
         <div className="pc-stat-strip">
           <div className="pc-stat-cell">
-            <div className="pc-stat-num tabular">{items.length ? items.length.toLocaleString() : '—'}</div>
+            <div className="pc-stat-num tabular">{items.length ? items.length.toLocaleString() : <span className="skeleton skeleton-num" aria-label="Loading" />}</div>
             <div className="pc-stat-label">SKUs tracked</div>
           </div>
           <div className="pc-stat-cell">
@@ -250,7 +252,7 @@ export function CatalogHome({ priced }: { priced: boolean }) {
             <div className="pc-stat-label">stock refresh</div>
           </div>
           <div className="pc-stat-cell">
-            <div className="pc-stat-num tabular">{vendorCount || '50+'}</div>
+            <div className="pc-stat-num tabular">{vendorCount || <span className="skeleton skeleton-num" aria-label="Loading" />}</div>
             <div className="pc-stat-label">authorized vendors</div>
           </div>
           <div className="pc-stat-cell">
@@ -320,7 +322,18 @@ export function CatalogHome({ priced }: { priced: boolean }) {
 
       {browsingAll ? (
         <>
-          {loading && <div className="pc-empty">Loading live stock…</div>}
+          {loading && (
+            <div className="skeleton-rail" aria-busy="true" aria-label="Loading live stock">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="skeleton-card">
+                  <div className="skeleton skeleton-img" />
+                  <div className="skeleton skeleton-line" style={{ width: '40%' }} />
+                  <div className="skeleton skeleton-line" />
+                  <div className="skeleton skeleton-line" style={{ width: '65%' }} />
+                </div>
+              ))}
+            </div>
+          )}
           {!loading &&
             topGroups.slice(0, CAROUSEL_ROWS).map((group) => (
               <CategoryCarousel
