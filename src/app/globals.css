@@ -2192,3 +2192,17 @@ textarea:focus {
     margin-left: 3px;
   }
 }
+
+/* Admin merged table: the search row stays pinned to the top while the long list scrolls */
+.sticky-search {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  padding-top: 6px;
+}
+.sticky-search .search-field {
+  background: var(--glass-fill-strong);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  backdrop-filter: blur(24px) saturate(180%);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1), inset 0 1px 0 var(--glass-highlight);
+}

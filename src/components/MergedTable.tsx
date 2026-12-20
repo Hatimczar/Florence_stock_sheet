@@ -143,7 +143,7 @@ export function MergedTable({
         </div>
       )}
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+      <div className="sticky-search" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <div className="search-field" style={{ flex: 1 }}>
           <Search />
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search part number or description…" />
