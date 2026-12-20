@@ -413,7 +413,7 @@ export default function PortalClient() {
                   </button>
                 </div>
 
-                <div className="search-field">
+                <div className="search-field pinned">
                   <Search />
                   <input value={pricedSearch} onChange={(e) => setPricedSearch(e.target.value)} placeholder="Search part number, description, or category…" />
                 </div>
@@ -513,7 +513,7 @@ export default function PortalClient() {
                   </button>
                 </div>
 
-                <div className="search-field">
+                <div className="search-field pinned">
                   <Search />
                   <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search part number, description, or category…" />
                 </div>
