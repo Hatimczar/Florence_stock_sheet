@@ -2411,3 +2411,157 @@ textarea:focus {
     animation: none;
   }
 }
+
+/* =====================================================================
+   React Bits-inspired touches (rewritten in plain CSS): odometer qty,
+   logo loop, gliding segmented control, soft edge blur.
+   ===================================================================== */
+
+/* ---- Odometer ---- */
+.roll {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  line-height: 1.25;
+}
+.roll-out {
+  position: absolute;
+  inset: 0;
+  text-align: right;
+}
+.roll-in {
+  display: inline-block;
+}
+.roll[data-dir='1'] .roll-out {
+  animation: roll-out-up 0.45s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+.roll[data-dir='1'] .roll-in {
+  animation: roll-in-up 0.45s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.roll[data-dir='-1'] .roll-out {
+  animation: roll-out-down 0.45s cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+.roll[data-dir='-1'] .roll-in {
+  animation: roll-in-down 0.45s cubic-bezier(0.32, 0.72, 0, 1);
+}
+@keyframes roll-out-up { to { transform: translateY(-100%); opacity: 0; } }
+@keyframes roll-in-up { from { transform: translateY(100%); opacity: 0; } }
+@keyframes roll-out-down { to { transform: translateY(100%); opacity: 0; } }
+@keyframes roll-in-down { from { transform: translateY(-100%); opacity: 0; } }
+
+/* ---- Logo loop ---- */
+.logo-loop {
+  overflow: hidden;
+  margin: 4px 0 18px;
+  padding: 10px 0;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+.logo-loop-track {
+  display: flex;
+  width: max-content;
+  animation: logo-loop 60s linear infinite;
+}
+.logo-loop:hover .logo-loop-track {
+  animation-play-state: paused;
+}
+.logo-loop-row {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  padding-right: 40px;
+}
+.logo-loop-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted);
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  opacity: 0.8;
+}
+@keyframes logo-loop {
+  to { transform: translateX(-50%); }
+}
+
+/* ---- Segmented control ---- */
+.seg {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--field);
+  border: 1px solid var(--field-border);
+  min-width: 0;
+}
+.seg-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / var(--n));
+  border-radius: 999px;
+  background: var(--seg-active);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  transform: translateX(calc(var(--i) * 100%));
+  transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.seg-btn {
+  position: relative;
+  z-index: 1;
+  min-height: 34px;
+  padding: 0 6px;
+  border: none;
+  background: transparent;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.seg-btn.on {
+  color: var(--foreground);
+}
+@media (pointer: coarse) {
+  .seg-btn {
+    min-height: 40px;
+  }
+}
+
+/* ---- Soft edge blur under the list ---- */
+.edge-blur {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 28px;
+  z-index: 20;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  -webkit-mask-image: linear-gradient(to top, #000, transparent);
+  mask-image: linear-gradient(to top, #000, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-loop-track {
+    animation: none;
+  }
+  .logo-loop {
+    overflow-x: auto;
+  }
+  .seg-thumb {
+    transition: none;
+  }
+  .roll .roll-out,
+  .roll .roll-in {
+    animation: none !important;
+  }
+}

@@ -6,6 +6,7 @@ import { Search, MessageCircle, Lock, LogIn } from 'lucide-react';
 import { FlorenceLogo } from '@/components/FlorenceLogo';
 import { ProductCard } from '@/components/ProductCard';
 import { CategoryCarousel } from '@/components/CategoryCarousel';
+import { CountUp, LogoLoop } from '@/components/motion';
 
 const WHATSAPP_NUMBER = '971525348090';
 const REFRESH_INTERVAL_MS = 15_000;
@@ -135,7 +136,8 @@ export function CatalogHome({ priced }: { priced: boolean }) {
   }, [items, brokenImages]);
 
   const visibleItems = filtered.slice(0, visibleCount);
-  const vendorCount = useMemo(() => new Set(items.map((i) => i.vendor)).size, [items]);
+  const vendorList = useMemo(() => [...new Set(items.map((i) => i.vendor))].filter(Boolean).sort(), [items]);
+  const vendorCount = vendorList.length;
   const browsingAll = activeGroup === 'all' && !search.trim();
 
   const renderFoot = (item: PublicCatalogItem) => {
@@ -244,7 +246,7 @@ export function CatalogHome({ priced }: { priced: boolean }) {
         </div>
         <div className="pc-stat-strip">
           <div className="pc-stat-cell">
-            <div className="pc-stat-num tabular">{items.length ? items.length.toLocaleString() : <span className="skeleton skeleton-num" aria-label="Loading" />}</div>
+            <div className="pc-stat-num tabular">{items.length ? <CountUp value={items.length} /> : <span className="skeleton skeleton-num" aria-label="Loading" />}</div>
             <div className="pc-stat-label">SKUs tracked</div>
           </div>
           <div className="pc-stat-cell">
@@ -252,7 +254,7 @@ export function CatalogHome({ priced }: { priced: boolean }) {
             <div className="pc-stat-label">stock refresh</div>
           </div>
           <div className="pc-stat-cell">
-            <div className="pc-stat-num tabular">{vendorCount || <span className="skeleton skeleton-num" aria-label="Loading" />}</div>
+            <div className="pc-stat-num tabular">{vendorCount ? <CountUp value={vendorCount} duration={700} /> : <span className="skeleton skeleton-num" aria-label="Loading" />}</div>
             <div className="pc-stat-label">authorized vendors</div>
           </div>
           <div className="pc-stat-cell">
@@ -261,6 +263,8 @@ export function CatalogHome({ priced }: { priced: boolean }) {
           </div>
         </div>
       </section>
+
+      <LogoLoop vendors={vendorList} />
 
       <div className="pc-cat-rail">
         <button type="button" className={`pc-cat-chip ${activeGroup === 'all' ? 'active' : ''}`} onClick={() => setActiveGroup('all')}>

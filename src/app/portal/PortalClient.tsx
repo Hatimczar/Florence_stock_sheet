@@ -1,5 +1,6 @@
 'use client';
 
+import { RollingNumber, Segmented } from '@/components/motion';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { LogOut, Search, PackageSearch, RefreshCw, MessageCircle, Home, Menu, Check, ArrowUp, ListChecks } from 'lucide-react';
 import { PortalAuthForm } from '@/components/PortalAuthForm';
@@ -650,7 +651,7 @@ export default function PortalClient() {
                         <span className="al-desc" role="cell">{item.description}</span>
                         <span className="al-qty num" role="cell">
                           {typeof item.stock === 'number' && item.stock > 0 && item.stock <= LOW_STOCK_MAX && <span className="low-pill">Low</span>}
-                          {typeof item.stock === 'number' ? item.stock : '—'}
+                          {typeof item.stock === 'number' ? <RollingNumber value={item.stock} /> : '—'}
                           <small>Qty</small>
                         </span>
                         <span className="al-price num" role="cell">
@@ -710,12 +711,17 @@ export default function PortalClient() {
                       </option>
                     ))}
                   </select>
-                  <select className="filter-select" value={catalogAvail} onChange={(e) => setCatalogAvail(e.target.value)}>
-                    <option value="all">All Availability</option>
-                    <option value="Available">Available</option>
-                    <option value="On Demand">On Demand</option>
-                    <option value="Limited">Limited</option>
-                  </select>
+                  <Segmented
+                    label="Availability"
+                    value={catalogAvail}
+                    onChange={setCatalogAvail}
+                    options={[
+                      { value: 'all', label: 'All' },
+                      { value: 'Available', label: 'Available' },
+                      { value: 'On Demand', label: 'On Demand' },
+                      { value: 'Limited', label: 'Limited' },
+                    ]}
+                  />
                 </div>
 
                 <div className="stats" style={{ gridTemplateColumns: '1fr 1fr' }}>
@@ -779,6 +785,7 @@ export default function PortalClient() {
               </>
             )}
           </div>
+          <div className="edge-blur" aria-hidden="true" />
           {showTop && (
             <button
               type="button"
