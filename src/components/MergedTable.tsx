@@ -148,8 +148,26 @@ export function MergedTable({
           <Search />
           <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search part number or description…" />
         </div>
+        <select
+          className="filter-select mt-sort"
+          aria-label="Sort"
+          value={sortKey === 'fileOrder' ? 'fileOrder' : `${sortKey}:${sortDir}`}
+          onChange={(e) => {
+            const [k, d] = e.target.value.split(':');
+            setSortKey(k as SortKey);
+            setSortDir((d as 'asc' | 'desc') || 'asc');
+          }}
+          style={{ marginBottom: 16 }}
+        >
+          <option value="fileOrder">File order</option>
+          <option value="partNumber:asc">Part A–Z</option>
+          <option value="stock:desc">Qty ↓</option>
+          <option value="stock:asc">Qty ↑</option>
+          {hasPricing && <option value="price:asc">Price ↑</option>}
+          {hasPricing && <option value="price:desc">Price ↓</option>}
+        </select>
         {sortKey !== 'fileOrder' && (
-          <button className="toolbar-btn" onClick={() => setSortKey('fileOrder')} style={{ marginBottom: 16 }}>
+          <button className="toolbar-btn mt-reset" onClick={() => setSortKey('fileOrder')} style={{ marginBottom: 16 }}>
             <ListRestart size={13} /> Stock File Order
           </button>
         )}
@@ -157,7 +175,7 @@ export function MergedTable({
 
       <div className="table-card">
         <div className="table-scroll">
-          <table className="apple-table">
+          <table className="apple-table merged-table">
             <thead>
               <tr>
                 <th style={{ cursor: 'pointer' }} onClick={() => toggleSort('partNumber')}>
@@ -190,10 +208,10 @@ export function MergedTable({
               ) : (
                 filtered.map((row) => (
                   <tr key={row.partNumber}>
-                    <td className="mono">{row.partNumber}</td>
-                    <td className="desc-cell">{row.description || '—'}</td>
-                    <td>{row.category}</td>
-                    <td className="num mono stock-cell">
+                    <td className="mono c-pn">{row.partNumber}</td>
+                    <td className="desc-cell c-desc">{row.description || '—'}</td>
+                    <td className="c-cat">{row.category}</td>
+                    <td className="num mono stock-cell c-qty" data-label="Qty">
                       {editingPartNumber === row.partNumber ? (
                         <span className="stock-edit editing">
                           <input
@@ -238,8 +256,8 @@ export function MergedTable({
                         </span>
                       )}
                     </td>
-                    {hasPricing && <td className="num mono price-cell">{row.price === null ? '—' : row.price.toFixed(2)}</td>}
-                    <td>{statusBadge(row)}</td>
+                    {hasPricing && <td className="num mono price-cell c-price" data-label="Price">{row.price === null ? '—' : row.price.toFixed(2)}</td>}
+                    <td className="c-status">{statusBadge(row)}</td>
                   </tr>
                 ))
               )}

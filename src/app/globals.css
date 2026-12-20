@@ -2565,3 +2565,114 @@ textarea:focus {
     animation: none !important;
   }
 }
+
+/* =====================================================================
+   Admin merged stock table — stacked cards on phones (no sideways scroll)
+   ===================================================================== */
+.mt-sort {
+  display: none;
+}
+@media (max-width: 700px) {
+  .mt-sort {
+    display: block;
+    flex: 0 0 auto;
+    width: 112px;
+  }
+  .mt-reset {
+    display: none;
+  }
+  .merged-table {
+    min-width: 0;
+    display: block;
+  }
+  .merged-table thead {
+    display: none;
+  }
+  .merged-table tbody {
+    display: block;
+  }
+  .merged-table tbody tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'pn status'
+      'desc desc'
+      'cat cat'
+      'qty price';
+    gap: 4px 0;
+    align-items: center;
+    padding: 12px 14px;
+    border-bottom: 0.5px solid var(--sep);
+  }
+  .merged-table tbody tr:last-child {
+    border-bottom: none;
+  }
+  .merged-table tbody td {
+    display: block;
+    padding: 0;
+    border: none;
+    min-width: 0;
+  }
+  .merged-table .c-pn {
+    grid-area: pn;
+    font-weight: 700;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  .merged-table .c-status {
+    grid-area: status;
+    justify-self: end;
+  }
+  .merged-table .desc-cell {
+    grid-area: desc;
+    max-width: none;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: break-word;
+    font-size: 13px;
+  }
+  .merged-table .c-cat {
+    grid-area: cat;
+    font-size: 11.5px;
+    color: var(--label-tertiary);
+  }
+  .merged-table .c-qty,
+  .merged-table .c-price {
+    margin-top: 6px;
+    padding-top: 8px;
+    border-top: 0.5px solid var(--sep);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-align: left;
+  }
+  .merged-table .c-qty {
+    grid-area: qty;
+  }
+  .merged-table .c-price {
+    grid-area: price;
+    justify-content: flex-end;
+    padding-left: 12px;
+  }
+  .merged-table .c-pn {
+    padding-right: 12px;
+  }
+  .merged-table td[data-label]::before {
+    content: attr(data-label);
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--muted);
+  }
+  .merged-table .stock-edit {
+    justify-content: flex-start;
+  }
+  /* the "no results" row spans the card */
+  .merged-table tbody tr:only-child td[colspan] {
+    grid-column: 1 / -1;
+    grid-area: auto;
+  }
+}
