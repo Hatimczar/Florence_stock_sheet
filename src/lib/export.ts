@@ -2,7 +2,7 @@ import { MergedRow } from './merge';
 
 export function downloadMergedCSV(filename: string, rows: MergedRow[]) {
   const hasAlp = rows.some((r) => r.alp !== null);
-  const header = ['Part Number', 'Description', 'Category', 'Stock', ...(hasAlp ? ['ALP'] : []), 'Price', 'Status'];
+  const header = ['Part Number', 'Description', 'Category', 'Stock', ...(hasAlp ? ['ALP'] : []), hasAlp ? 'Cost' : 'Price', 'Status'];
   const lines = [
     header,
     ...rows.map((r) => [

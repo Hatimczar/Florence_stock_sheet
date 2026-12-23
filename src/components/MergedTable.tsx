@@ -30,6 +30,9 @@ export function MergedTable({
 
   const hasAlp = useMemo(() => result.rows.some((r) => r.alp !== null), [result.rows]);
 
+  // With ALP alongside, "Price" is ambiguous — it is our cost.
+  const priceLabel = hasAlp ? 'Cost' : 'Price';
+
   const filtered = useMemo(() => {
     const q = search.trim().toUpperCase();
     let rows = result.rows;
@@ -62,7 +65,7 @@ export function MergedTable({
     if (row.status === 'missing-stock') return <span className="pill pill-orange">No Stock Data</span>;
     if (!hasPricing) return <span className="pill pill-green">In Stock</span>;
     if (row.status === 'matched') return <span className="pill pill-green">Matched</span>;
-    return <span className="pill pill-orange">No Price Data</span>;
+    return <span className="pill pill-orange">No {priceLabel} Data</span>;
   };
 
   const startEdit = (row: MergedRow) => {
@@ -125,7 +128,7 @@ export function MergedTable({
         </div>
         {hasPricing && (
           <div className="stat tone-orange">
-            <div className="k">Missing Price</div>
+            <div className="k">Missing {priceLabel}</div>
             <div className="v">{result.totalMissingPrice}</div>
           </div>
         )}
@@ -168,8 +171,8 @@ export function MergedTable({
           <option value="stock:asc">Qty ↑</option>
           {hasAlp && <option value="alp:asc">ALP ↑</option>}
           {hasAlp && <option value="alp:desc">ALP ↓</option>}
-          {hasPricing && <option value="price:asc">Price ↑</option>}
-          {hasPricing && <option value="price:desc">Price ↓</option>}
+          {hasPricing && <option value="price:asc">{priceLabel} ↑</option>}
+          {hasPricing && <option value="price:desc">{priceLabel} ↓</option>}
         </select>
         {sortKey !== 'fileOrder' && (
           <button className="toolbar-btn mt-reset" onClick={() => setSortKey('fileOrder')} style={{ marginBottom: 16 }}>
@@ -203,7 +206,7 @@ export function MergedTable({
                 )}
                 {hasPricing && (
                   <th className="num" style={{ cursor: 'pointer' }} onClick={() => toggleSort('price')}>
-                    Price {sortKey === 'price' && (sortDir === 'asc' ? '▲' : '▼')}
+                    {priceLabel} {sortKey === 'price' && (sortDir === 'asc' ? '▲' : '▼')}
                   </th>
                 )}
                 <th>Status</th>
@@ -272,7 +275,7 @@ export function MergedTable({
                       )}
                     </td>
                     {hasAlp && <td className="num mono c-alp" data-label="ALP">{row.alp === null ? '—' : row.alp.toFixed(2)}</td>}
-                    {hasPricing && <td className="num mono price-cell c-price" data-label="Price">{row.price === null ? '—' : row.price.toFixed(2)}</td>}
+                    {hasPricing && <td className="num mono price-cell c-price" data-label={priceLabel}>{row.price === null ? '—' : row.price.toFixed(2)}</td>}
                     <td className="c-status">{statusBadge(row)}</td>
                   </tr>
                 ))
