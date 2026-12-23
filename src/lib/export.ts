@@ -1,8 +1,7 @@
 import { MergedRow } from './merge';
 
 export function downloadMergedCSV(filename: string, rows: MergedRow[]) {
-  const hasAlp = rows.some((r) => r.alp !== null);
-  const header = ['Part Number', 'Description', 'Category', 'Stock', ...(hasAlp ? ['ALP'] : []), hasAlp ? 'Cost' : 'Price', 'Status'];
+  const header = ['Part Number', 'Description', 'Category', 'Stock', 'Price', 'Status'];
   const lines = [
     header,
     ...rows.map((r) => [
@@ -10,7 +9,6 @@ export function downloadMergedCSV(filename: string, rows: MergedRow[]) {
       r.description,
       r.category,
       r.stock === null ? '' : String(r.stock),
-      ...(hasAlp ? [r.alp === null ? '' : String(r.alp)] : []),
       r.price === null ? '' : String(r.price),
       r.status,
     ]),

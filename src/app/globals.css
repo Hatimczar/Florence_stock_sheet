@@ -2670,36 +2670,6 @@ textarea:focus {
   .merged-table .stock-edit {
     justify-content: flex-start;
   }
-  /* three figures side by side when the price list carries ALP */
-  .merged-table.has-alp tbody tr {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-areas:
-      'pn pn status'
-      'desc desc desc'
-      'cat cat cat'
-      'qty alp price';
-  }
-  .merged-table.has-alp .c-qty,
-  .merged-table.has-alp .c-alp,
-  .merged-table.has-alp .c-price {
-    margin-top: 6px;
-    padding: 8px 0 0;
-    border-top: 0.5px solid var(--sep);
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    align-items: flex-start;
-    gap: 2px;
-    text-align: left;
-    align-self: stretch;
-  }
-  .merged-table.has-alp .c-alp {
-    grid-area: alp;
-    align-items: center;
-  }
-  .merged-table.has-alp .c-price {
-    align-items: flex-end;
-  }
   /* the "no results" row spans the card */
   .merged-table tbody tr:only-child td[colspan] {
     grid-column: 1 / -1;
