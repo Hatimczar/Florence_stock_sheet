@@ -15,6 +15,8 @@ export interface MergedRow {
   category: string;
   stock: number | null;
   price: number | null;
+  /** Apple List Price incl. VAT, when the price file has that column. */
+  alp: number | null;
   stockDuplicateCount: number;
   priceDuplicateCount: number;
   status: 'matched' | 'missing-stock' | 'missing-price';
@@ -77,6 +79,22 @@ function aggregate(
   return map;
 }
 
+const ALP_HEADING = /\bALP\b.*\bINC/i;
+
+/**
+ * Finds the "ALP Inc VAT" column. Apple's price list carries its headings in a row
+ * below a title row, so look at the column names first, then the first rows.
+ */
+function findAlpColumn(rows: Record<string, string | number>[]): string | null {
+  const byName = Object.keys(rows[0] ?? {}).find((key) => ALP_HEADING.test(key));
+  if (byName) return byName;
+  for (const row of rows.slice(0, 15)) {
+    const hit = Object.entries(row).find(([, cell]) => typeof cell === 'string' && ALP_HEADING.test(cell));
+    if (hit) return hit[0];
+  }
+  return null;
+}
+
 export function mergeStockAndPrice(
   stockRows: Record<string, string | number>[],
   stockMapping: ListMapping,
@@ -85,6 +103,16 @@ export function mergeStockAndPrice(
 ): MergeResult {
   const stockMap = aggregate(stockRows, stockMapping, 'sum');
   const priceMap = aggregate(priceRows, priceMapping, 'last');
+
+  const alpCol = findAlpColumn(priceRows);
+  const alpMap = new Map<string, number>();
+  if (alpCol) {
+    for (const row of priceRows) {
+      const partNumber = normalizePartNumber(row[priceMapping.partNumberCol] ?? '');
+      const alp = parseNumeric(row[alpCol]);
+      if (partNumber && alp !== null) alpMap.set(partNumber, alp);
+    }
+  }
 
   // Preserve Stock File order: stock rows first (in their original sequence),
   // then any price-only part numbers appended in their price-file sequence.
@@ -110,6 +138,7 @@ export function mergeStockAndPrice(
       category: stockEntry?.category || priceEntry?.category || UNCATEGORIZED,
       stock: stockEntry ? stockEntry.value : null,
       price: priceEntry ? priceEntry.value : null,
+      alp: alpMap.get(partNumber) ?? null,
       stockDuplicateCount: stockEntry?.occurrences ?? 0,
       priceDuplicateCount: priceEntry?.occurrences ?? 0,
       status,
