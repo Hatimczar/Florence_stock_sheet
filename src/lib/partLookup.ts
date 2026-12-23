@@ -8,6 +8,8 @@ export interface PartLookupResult {
   partNumber: string;
   description?: string;
   cost?: number;
+  /** Apple List Price incl. VAT (AED). Apple parts only. */
+  alp?: number;
   currency?: 'AED' | 'USD';
   source?: 'apple' | 'origin-acoustics' | 'it4profit';
   vendor?: string;
@@ -48,7 +50,18 @@ export async function lookupPartCost(rawPartNumber: string): Promise<PartLookupR
     const rowsWithCost = merged.rows.filter((r) => r.price !== null);
     const row = resolveMatch(target, rowsWithCost, (r) => r.partNumber, (r) => r.price!);
     if (row) {
-      return { found: true, partNumber: target, description: row.description, cost: row.price!, currency: 'AED', source: 'apple' };
+      // A base number can cover several variants; only report ALP when they all agree on it.
+      const variants = row.partNumber === target ? [row] : rowsWithCost.filter((r) => r.partNumber.startsWith(target));
+      const alp = new Set(variants.map((r) => r.alp)).size === 1 ? row.alp : null;
+      return {
+        found: true,
+        partNumber: target,
+        description: row.description,
+        cost: row.price!,
+        ...(alp !== null ? { alp } : {}),
+        currency: 'AED',
+        source: 'apple',
+      };
     }
   }
 
